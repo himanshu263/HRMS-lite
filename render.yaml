@@ -1,0 +1,32 @@
+services:
+  # Backend Web Service
+  - type: web
+    name: hrms-lite-backend
+    env: python
+    buildCommand: ./build.sh
+    startCommand: cd backend && gunicorn hrms.wsgi
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.12
+      - key: DJANGO_SETTINGS_MODULE
+        value: hrms.settings
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: "*" # Update with your Render URL later
+
+  # Frontend Static Site
+  - type: static
+    name: hrms-lite-frontend
+    env: static
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishDir: frontend/dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://hrms-lite-backend.onrender.com/api # Update with your actual backend URL
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
